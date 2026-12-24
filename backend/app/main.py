@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.database import engine
 
 app = FastAPI(title="InsightIQ API", version="0.1.0")
 
@@ -6,3 +10,14 @@ app = FastAPI(title="InsightIQ API", version="0.1.0")
 @app.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok", "service": "insightiq-api"}
+
+
+@app.get("/health/db")
+def database_check() -> dict[str, str]:
+    # Succeeds only if PostgreSQL is running AND the migration has created the table.
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1 FROM datasets LIMIT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database is not ready")
+    return {"status": "ok"}

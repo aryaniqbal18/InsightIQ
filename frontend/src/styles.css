@@ -21,6 +21,7 @@ main {
   border-color: #15803d;
 }
 
+.status.nodb,
 .status.offline {
   border-color: #b91c1c;
 }

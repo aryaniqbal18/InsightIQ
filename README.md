@@ -11,11 +11,16 @@ InsightIQ is an AI-powered business intelligence and decision support platform.
 
 Needs Python 3.10+ and Node.js 20.19+ or 22.12+.
 
+### Database
+
+Start Postgres.app (database `insightiq_dev`). Optional: `cp .env.example .env` to change the address.
+
 ### Backend (Terminal 1, from the project root)
 
     python3 -m venv .venv            # first time only
     source .venv/bin/activate
     pip install -r backend/requirements.txt
+    alembic -c backend/alembic.ini upgrade head   # create or update tables
     uvicorn app.main:app --reload --app-dir backend
 
 Health check: http://127.0.0.1:8000/health
@@ -26,12 +31,12 @@ Health check: http://127.0.0.1:8000/health
     npm install
     npm run dev
 
-Open http://localhost:5173. The page should say "Server connected".
+Open http://localhost:5173. The page should say "Server and database connected".
 
 ## Milestones
 
 - [x] 1. Local setup, frontend–backend connection, README
-- [ ] 2. Settings, database connection, first migration
+- [x] 2. Settings, database connection, first migration
 - [ ] 3. App shell and responsive dashboard layout
 - [ ] 4. CSV upload, validation, preview, profiling
 - [ ] 5. Dashboard analytics endpoints

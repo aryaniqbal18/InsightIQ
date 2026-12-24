@@ -4,7 +4,8 @@ import "./styles.css";
 
 const MESSAGES = {
   checking: "Checking the server…",
-  online: "Server connected",
+  online: "Server and database connected",
+  nodb: "Server connected, but the database isn’t ready. Open Postgres.app and run the migration.",
   offline: "Can’t reach the server. Start the backend, then check again.",
 };
 
@@ -18,7 +19,12 @@ function App() {
         signal: AbortSignal.timeout(5000),
       });
       const data = await response.json();
-      setStatus(data.status === "ok" ? "online" : "offline");
+      if (data.status !== "ok") return setStatus("offline");
+
+      const database = await fetch("/api/health/db", {
+        signal: AbortSignal.timeout(5000),
+      });
+      setStatus(database.ok ? "online" : "nodb");
     } catch {
       setStatus("offline");
     }
