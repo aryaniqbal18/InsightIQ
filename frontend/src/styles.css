@@ -68,3 +68,6 @@ th select, th small { display: block; font-weight: 400; }
 .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
 .controls label { display: grid; font-size: 0.9rem; max-width: 100%; }
 .controls select { font: inherit; padding: 0.3rem; max-width: 100%; }
+fieldset.controls { align-items: end; }
+.controls input { font: inherit; padding: 0.2rem; }
+.chart { width: 100%; height: 20rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }

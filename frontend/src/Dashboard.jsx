@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Chart from "./Chart.jsx";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const show = (value) => (value === null || value === undefined ? "Not available" : rupees.format(value));
@@ -37,12 +38,18 @@ export default function Dashboard() {
   const [map, setMap] = useState({});
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [options, setOptions] = useState({});
+  const [filters, setFilters] = useState({});
+  const [range, setRange] = useState({ start: "", end: "" });
+  const clear = () => { setFilters({}); setRange({ start: "", end: "" }); };
 
   async function open(id) {
     setError("");
     setResult(null);
     try {
-      const item = await get(`/${id}`);
+      const [item, choices] = await Promise.all([get(`/${id}`), get(`/${id}/options`)]);
+      setOptions(choices);
+      clear();
       const numeric = item.columns.filter((c) => c.role === "numeric");
       setMap({
         revenue: pick(numeric, ["revenue", "sales", "amount"]),
@@ -68,7 +75,16 @@ export default function Dashboard() {
   useEffect(() => {
     if (!dataset || !map.revenue) return setResult(null);
     let stale = false;
-    const query = (keys) => new URLSearchParams(keys.filter((k) => map[k]).map((k) => [k, map[k]]));
+    const query = (keys) => {
+      const params = new URLSearchParams(keys.filter((k) => map[k]).map((k) => [k, map[k]]));
+      const picked = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
+      params.set("filters", JSON.stringify(picked));
+      if (map.date) {
+        params.set("date", map.date);
+        for (const [key, value] of Object.entries(range)) if (value) params.set(key, value);
+      }
+      return params;
+    };
     const base = `/${dataset.id}`;
     setError("");
     Promise.all([
@@ -78,7 +94,7 @@ export default function Dashboard() {
     ]).then(([summary, trend, groups]) => !stale && setResult({ summary, trend, groups }))
       .catch((e) => !stale && setError(e.message));
     return () => { stale = true; };
-  }, [dataset, map]);
+  }, [dataset, map, filters, range]);
 
   if (error && !dataset) return <p role="alert">{error}</p>;
   if (datasets === null) return <p role="status">Loading…</p>;
@@ -96,7 +112,7 @@ export default function Dashboard() {
   const select = (key, label, role) => (
     <label>
       {label}
-      <select value={map[key] ?? ""} onChange={(e) => setMap({ ...map, [key]: e.target.value })}>
+      <select value={map[key] ?? ""} onChange={(e) => { setMap({ ...map, [key]: e.target.value }); if (key === "date") setRange({ start: "", end: "" }); }}>
         <option value="">None</option>
         {columns.filter((c) => !role || c.role === role).map((c) => <option key={c.name}>{c.name}</option>)}
       </select>
@@ -119,6 +135,26 @@ export default function Dashboard() {
         {select("date", "Date column", "date")}
         {select("group", "Group by")}
       </div>
+      <fieldset className="panel controls">
+        <legend>Filters</legend>
+        {["start", "end"].map((key) => (
+          <label key={key}>
+            {key === "start" ? "From" : "To"}
+            <input type="date" value={range[key]} disabled={!map.date}
+              onChange={(e) => setRange({ ...range, [key]: e.target.value })} />
+          </label>
+        ))}
+        {Object.entries(options).map(([column, values]) => (
+          <label key={column}>
+            {column}
+            <select value={filters[column] ?? ""} onChange={(e) => setFilters({ ...filters, [column]: e.target.value })}>
+              <option value="">All</option>
+              {values.map((v) => <option key={v}>{v}</option>)}
+            </select>
+          </label>
+        ))}
+        <button className="button" onClick={clear}>Clear filters</button>
+      </fieldset>
       {error && <p role="alert">{error}</p>}
       {!map.revenue && <p>Choose a revenue column to see totals.</p>}
       {map.revenue && !s && !error && <p role="status">Calculating…</p>}
@@ -131,6 +167,9 @@ export default function Dashboard() {
             <div><dt>Average order value</dt><dd className="value">{show(s.average_order_value)}</dd><dd>Revenue with an order ID, divided by orders</dd></div>
           </dl>
           <p>Amounts are shown as rupees. Skipped: {s.rows_without_revenue} rows without revenue; {s.rows_without_profit} without cost for profit. Duplicate rows are included.</p>
+          {result.trend.length === 0 && result.groups.length === 0 && s.revenue === null && <p role="status">No rows match these filters.</p>}
+          {result.trend.length > 0 && <Chart title="Monthly revenue and profit" data={result.trend} type="scatter" />}
+          {result.groups.length > 0 && <Chart title={`Top ${map.group} by revenue and profit`} data={result.groups} type="bar" />}
           <Table title="Monthly trend" heading="Month" rows={result.trend} />
           <Table title={`Top 10 by ${map.group || "group"}`} heading={map.group || "Group"} rows={result.groups} />
         </>

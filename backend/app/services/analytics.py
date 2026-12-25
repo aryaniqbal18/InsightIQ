@@ -46,15 +46,29 @@ def grouped(frame: pd.DataFrame, labels: pd.Series) -> list[dict]:
     ]
 
 
-def monthly(rows, date, revenue, cost=None) -> list[dict]:
+def parse_dates(rows: list[dict], date: str) -> pd.Series:
     text = pd.Series([row.get(date) for row in rows], dtype=object)
-    parsed = None
     # Same date formats that the upload check accepts.
-    for fmt in ("ISO8601", "%d/%m/%Y", "%d-%m-%Y"):
-        attempt = pd.to_datetime(text, format=fmt, errors="coerce", utc=True)
-        if parsed is None or attempt.notna().sum() > parsed.notna().sum():
-            parsed = attempt
-    return grouped(frame_for(rows, revenue, cost), parsed.dt.strftime("%Y-%m"))
+    attempts = [
+        pd.to_datetime(text, format=fmt, errors="coerce", utc=True)
+        for fmt in ("ISO8601", "%d/%m/%Y", "%d-%m-%Y")
+    ]
+    return max(attempts, key=lambda parsed: parsed.notna().sum())
+
+
+def filter_rows(rows, filters: dict[str, str], date=None, start=None, end=None) -> list[dict]:
+    """Keep rows matching every chosen value and the inclusive date range."""
+    if date and (start or end):
+        days = parse_dates(rows, date).dt.date
+        rows = [
+            row for row, day in zip(rows, days)
+            if pd.notna(day) and (not start or day >= start) and (not end or day <= end)
+        ]
+    return [row for row in rows if all(row.get(column) == value for column, value in filters.items())]
+
+
+def monthly(rows, date, revenue, cost=None) -> list[dict]:
+    return grouped(frame_for(rows, revenue, cost), parse_dates(rows, date).dt.strftime("%Y-%m"))
 
 
 def breakdown(rows, group, revenue, cost=None) -> list[dict]:
