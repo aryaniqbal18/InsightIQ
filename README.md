@@ -31,13 +31,13 @@ Health check: http://127.0.0.1:8000/health
     npm install
     npm run dev
 
-Open http://localhost:5173. The page should say "Server and database connected".
+Open http://localhost:5173. Settings should say "Server and database connected".
 
 ## Milestones
 
 - [x] 1. Local setup, frontend–backend connection, README
 - [x] 2. Settings, database connection, first migration
-- [ ] 3. App shell and responsive dashboard layout
+- [x] 3. App shell and responsive dashboard layout
 - [ ] 4. CSV upload, validation, preview, profiling
 - [ ] 5. Dashboard analytics endpoints
 - [ ] 6. Filters and Plotly charts
