@@ -65,3 +65,6 @@ input[type="file"] { display: block; max-width: 100%; }
 table { border-collapse: collapse; font-size: 0.9rem; }
 th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; white-space: nowrap; }
 th select, th small { display: block; font-weight: 400; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.controls label { display: grid; font-size: 0.9rem; max-width: 100%; }
+.controls select { font: inherit; padding: 0.3rem; max-width: 100%; }

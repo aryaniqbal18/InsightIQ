@@ -46,7 +46,7 @@ Uploaded rows are stored as JSON in the `datasets` table: simple, but each read 
 - [x] 2. Settings, database connection, first migration
 - [x] 3. App shell and responsive dashboard layout
 - [x] 4. CSV upload, validation, preview, profiling
-- [ ] 5. Dashboard analytics endpoints
+- [x] 5. Dashboard analytics endpoints
 - [ ] 6. Filters and Plotly charts
 - [ ] 7. Gemini insights
 - [ ] 8. Forecasting

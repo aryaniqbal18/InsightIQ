@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import Dashboard from "./Dashboard.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
 import "./styles.css";
 
@@ -10,13 +11,6 @@ const PAGES = {
   forecasting: "Forecasting",
   settings: "Settings",
 };
-
-const METRICS = [
-  ["Revenue", "Sum of all sales amounts"],
-  ["Profit", "Revenue minus cost"],
-  ["Orders", "Count of unique order IDs"],
-  ["Average order value", "Revenue divided by orders"],
-];
 
 const MESSAGES = {
   checking: "Checking the connection…",
@@ -50,26 +44,6 @@ function Empty({ title, children }) {
       <h2>{title}</h2>
       {children}
     </section>
-  );
-}
-
-function Dashboard() {
-  return (
-    <>
-      <Empty title="Totals aren’t connected yet">
-        <p>You can add data now. Charts and totals come in the next milestone.</p>
-        <a className="button" href="#data">Go to Data workspace</a>
-      </Empty>
-      <dl className="metrics">
-        {METRICS.map(([name, formula]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd className="value">No data</dd>
-            <dd>{formula}</dd>
-          </div>
-        ))}
-      </dl>
-    </>
   );
 }
 
