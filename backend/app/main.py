@@ -5,9 +5,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.database import engine
 from app.analytics_api import router as analytics_router
 from app.datasets import router
+from app.insights_api import router as insights_router
 
 app = FastAPI(title="InsightIQ API", version="0.1.0")
 app.include_router(router)
+app.include_router(insights_router)
 app.include_router(analytics_router)
 
 

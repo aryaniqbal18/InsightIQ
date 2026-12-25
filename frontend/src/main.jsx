@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Dashboard from "./Dashboard.jsx";
+import Insights from "./Insights.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
 import "./styles.css";
 
@@ -80,11 +81,7 @@ function Settings() {
 const VIEWS = {
   dashboard: <Dashboard />,
   data: <DataWorkspace />,
-  insights: (
-    <Empty title="Insights aren’t available yet">
-      <p>AI findings will be added after uploads and dashboard totals work.</p>
-    </Empty>
-  ),
+  insights: <Insights />,
   forecasting: (
     <Empty title="Forecasting isn’t available yet">
       <p>Forecasts need dated sales history, and forecasting hasn’t been built yet.</p>
