@@ -49,7 +49,7 @@ Uploaded rows are stored as JSON in the `datasets` table: simple, but each read 
 - [x] 5. Dashboard analytics endpoints
 - [x] 6. Filters and Plotly charts
 - [x] 7. Gemini insights
-- [ ] 8. Forecasting
+- [x] 8. Forecasting
 - [ ] 9. Authentication
 - [ ] 10. Error handling, accessibility, documentation, checks
 - [ ] 11. Docker and deployment

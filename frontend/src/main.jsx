@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Dashboard from "./Dashboard.jsx";
+import Forecast from "./Forecast.jsx";
 import Insights from "./Insights.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
 import "./styles.css";
@@ -82,11 +83,7 @@ const VIEWS = {
   dashboard: <Dashboard />,
   data: <DataWorkspace />,
   insights: <Insights />,
-  forecasting: (
-    <Empty title="Forecasting isn’t available yet">
-      <p>Forecasts need dated sales history, and forecasting hasn’t been built yet.</p>
-    </Empty>
-  ),
+  forecasting: <Forecast />,
   settings: <Settings />,
 };
 
