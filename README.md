@@ -33,12 +33,19 @@ Health check: http://127.0.0.1:8000/health
 
 Open http://localhost:5173. Settings should say "Server and database connected".
 
+## Data storage and checks
+
+Uploaded rows are stored as JSON in the `datasets` table: simple, but each read loads the whole file, hence the 5 MB limit.
+
+    pip install -r backend/requirements-dev.txt
+    python -m pytest backend
+
 ## Milestones
 
 - [x] 1. Local setup, frontend–backend connection, README
 - [x] 2. Settings, database connection, first migration
 - [x] 3. App shell and responsive dashboard layout
-- [ ] 4. CSV upload, validation, preview, profiling
+- [x] 4. CSV upload, validation, preview, profiling
 - [ ] 5. Dashboard analytics endpoints
 - [ ] 6. Filters and Plotly charts
 - [ ] 7. Gemini insights

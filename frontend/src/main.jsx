@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import DataWorkspace from "./DataWorkspace.jsx";
 import "./styles.css";
 
 const PAGES = {
@@ -55,8 +56,8 @@ function Empty({ title, children }) {
 function Dashboard() {
   return (
     <>
-      <Empty title="No dataset yet">
-        <p>Your charts and totals will appear once you add sales data.</p>
+      <Empty title="Totals aren’t connected yet">
+        <p>You can add data now. Charts and totals come in the next milestone.</p>
         <a className="button" href="#data">Go to Data workspace</a>
       </Empty>
       <dl className="metrics">
@@ -104,11 +105,7 @@ function Settings() {
 
 const VIEWS = {
   dashboard: <Dashboard />,
-  data: (
-    <Empty title="CSV upload is coming next">
-      <p>You’ll be able to upload a file here, preview its rows and check for problems.</p>
-    </Empty>
-  ),
+  data: <DataWorkspace />,
   insights: (
     <Empty title="Insights aren’t available yet">
       <p>AI findings will be added after uploads and dashboard totals work.</p>
@@ -116,7 +113,7 @@ const VIEWS = {
   ),
   forecasting: (
     <Empty title="Forecasting isn’t available yet">
-      <p>Forecasts need dated sales history, which you can’t upload yet.</p>
+      <p>Forecasts need dated sales history, and forecasting hasn’t been built yet.</p>
     </Empty>
   ),
   settings: <Settings />,
