@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Chart from "./Chart.jsx";
+import CountUp from "./CountUp.jsx";
+import { Trophy, Star, Percent } from "lucide-react";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const show = (value) => (value === null || value === undefined ? "Not available" : rupees.format(value));
@@ -29,6 +31,18 @@ function Table({ title, heading, rows }) {
         </div>
       )}
     </section>
+  );
+}
+
+// Change between the last two complete months in the current results.
+function Change({ trend, field }) {
+  const [before, last] = trend.filter((m) => !m.partial).slice(-2);
+  if (!last || !(before[field] > 0) || last[field] === null) return null;
+  const percent = ((last[field] - before[field]) / before[field]) * 100;
+  return (
+    <dd className={percent >= 0 ? "badge up" : "badge down"}>
+      {percent >= 0 ? "▲" : "▼"} {Math.abs(percent).toFixed(1)}% · {last.label} vs {before.label}
+    </dd>
   );
 }
 
@@ -119,6 +133,10 @@ export default function Dashboard() {
     </label>
   );
   const s = result?.summary;
+  // Clicking a bar or slice filters the whole dashboard; clicking it again clears it.
+  const pickGroup = options[map.group]
+    ? (value) => setFilters((old) => ({ ...old, [map.group]: old[map.group] === value ? "" : value }))
+    : undefined;
 
   return (
     <>
@@ -162,20 +180,34 @@ export default function Dashboard() {
       </fieldset>
       {error && <p role="alert">{error}</p>}
       {!map.revenue && <p>Choose a revenue column to see totals.</p>}
-      {map.revenue && !s && !error && <p role="status">Calculating…</p>}
+      {map.revenue && !s && !error && <div className="metrics" role="status" aria-label="Calculating">{[1, 2, 3, 4].map((n) => <div key={n} className="skeleton" />)}</div>}
       {s && (
         <>
           <dl className="metrics">
-            <div><dt>Revenue</dt><dd className="value">{show(s.revenue)}</dd><dd>Sum of the revenue column</dd></div>
-            <div><dt>Profit</dt><dd className="value">{show(s.profit)}</dd><dd>Revenue minus cost, where both exist</dd></div>
-            <div><dt>Orders</dt><dd className="value">{s.orders ?? "Not available"}</dd><dd>Unique order IDs with revenue</dd></div>
-            <div><dt>Average order value</dt><dd className="value">{show(s.average_order_value)}</dd><dd>Revenue with an order ID, divided by orders</dd></div>
+            <div><dt>Revenue</dt><dd className="value"><CountUp value={s.revenue} format={show} /></dd><dd>Sum of the revenue column</dd><Change trend={result.trend} field="revenue" /></div>
+            <div><dt>Profit</dt><dd className="value"><CountUp value={s.profit} format={show} /></dd><dd>Revenue minus cost, where both exist</dd><Change trend={result.trend} field="profit" /></div>
+            <div><dt>Orders</dt><dd className="value"><CountUp value={s.orders} format={String} /></dd><dd>Unique order IDs with revenue</dd></div>
+            <div><dt>Average order value</dt><dd className="value"><CountUp value={s.average_order_value} format={show} /></dd><dd>Revenue with an order ID, divided by orders</dd></div>
           </dl>
+          <div className="highlights">
+            {result.trend.length > 0 && (() => {
+              const best = result.trend.reduce((a, b) => (b.revenue > a.revenue ? b : a));
+              return <div><span aria-hidden="true"><Trophy size={26} /></span><p>Best month<strong>{best.label}</strong>{show(best.revenue)}</p></div>;
+            })()}
+            {result.groups.length > 0 && (
+              <div><span aria-hidden="true"><Star size={26} /></span><p>Top {map.group}<strong>{result.groups[0].label}</strong>{show(result.groups[0].revenue)}</p></div>
+            )}
+            {s.profit !== null && s.revenue > 0 && s.rows_without_profit === 0 && (
+              <div><span aria-hidden="true"><Percent size={26} /></span><p>Profit margin<strong>{((s.profit / s.revenue) * 100).toFixed(1)}%</strong>of revenue kept</p></div>
+            )}
+          </div>
           <p className="note">Amounts are shown as rupees. Skipped: {s.rows_without_revenue} rows without revenue; {s.rows_without_profit} without cost for profit. Duplicate rows are included.</p>
           {result.trend.length === 0 && result.groups.length === 0 && s.revenue === null && <p role="status">No rows match these filters.</p>}
+{pickGroup && <p className="note">Tip: click a bar or slice to filter by {map.group}.</p>}
 <div className="charts">
           {result.trend.length > 0 && <Chart title="Monthly revenue and profit" data={result.trend} type="scatter" />}
-          {result.groups.length > 0 && <Chart title={`Top ${map.group} by revenue and profit`} data={result.groups} type="bar" />}
+          {result.groups.length > 0 && <Chart title={`Top ${map.group} by revenue and profit`} data={result.groups} type="bar" onPick={pickGroup} />}
+          {result.groups.length > 0 && result.groups.every((g) => g.revenue >= 0) && <Chart title={`Revenue share of top ${map.group} values`} data={result.groups} type="donut" onPick={pickGroup} />}
           </div>
           <details className="card">
           <summary>View data tables</summary>

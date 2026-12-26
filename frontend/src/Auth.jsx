@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { BarChart3, Sparkles, TrendingUp } from "lucide-react";
 
 async function auth(path, body) {
   const response = await fetch(`/api/auth/${path}`, {
@@ -80,30 +81,56 @@ export default function Gate({ children }) {
     </label>
   );
 
+  const go = (next) => {
+    if (next) { setMode(next); setError(""); }
+    document.getElementById("auth").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  const jump = () => document.getElementById("features").scrollIntoView({ behavior: "smooth" });
+
   return (
-    <main className="login">
-      <section className="hero">
-        <h1 className="login-brand">InsightIQ</h1>
-        <h2>Turn sales data into decisions.</h2>
-        <ul>
-          <li>Upload a CSV and check its quality</li>
-          <li>Track revenue, profit and orders</li>
-          <li>Ask questions grounded in your figures</li>
-          <li>Forecast the months ahead</li>
-        </ul>
-      </section>
-      <form className="panel" onSubmit={submit}>
-        <h2>{mode === "login" ? "Log in" : "Create your account"}</h2>
-        {field("email", "Email", "email", { autoComplete: "email" })}
-        {field("password", "Password (at least 8 characters)", "password", {
-          minLength: 8, maxLength: 128, autoComplete: mode === "login" ? "current-password" : "new-password",
-        })}
-        {error && <p role="alert">{error}</p>}
-        <button className="button" disabled={busy}>{mode === "login" ? "Log in" : "Sign up"}</button>
-        <button type="button" className="link" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
-          {mode === "login" ? "New here? Create an account" : "Have an account? Log in"}
-        </button>
-      </form>
+    <main className="landing">
+      <div className="top">
+        <span className="brand"><b>IQ</b> InsightIQ</span>
+        <div className="actions">
+          <button className="link" onClick={jump}>Features</button>
+          <button onClick={() => go("login")}>Log in</button>
+          <button className="button" onClick={() => go("register")}>Sign up</button>
+        </div>
+      </div>
+      <div className="hero">
+        <div>
+          <h1>Turn Your Business Data into <em>Actionable Insights</em></h1>
+          <p>Upload your sales data, explore analytics, ask AI questions and forecast revenue, all in one place.</p>
+          <blockquote>“Good decisions start with numbers you understand.”</blockquote>
+          <button className="button" onClick={() => go("register")}>Get started →</button>
+          <svg className="laptop" viewBox="0 0 420 240" aria-hidden="true">
+            <rect x="45" y="8" width="330" height="205" rx="12" fill="#0b1824" stroke="#2b4a5c" strokeWidth="3" />
+            {[60, 138, 216, 294].map((x) => <rect key={x} x={x} y="24" width="66" height="34" rx="5" fill="#13293a" />)}
+            {[30, 48, 40, 66, 58, 84, 100].map((h, n) => <rect key={n} x={68 + n * 26} y={190 - h} width="15" height={h} rx="3" fill="#2dd4bf" />)}
+            <circle cx="310" cy="135" r="34" fill="none" stroke="#38bdf8" strokeWidth="14" />
+            <circle cx="310" cy="135" r="34" fill="none" stroke="#a78bfa" strokeWidth="14" strokeDasharray="70 214" />
+            <path d="M5 218H415L390 232H30Z" fill="#24404f" />
+          </svg>
+        </div>
+        <form id="auth" className="panel" onSubmit={submit}>
+          <h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+          {field("email", "Email", "email", { autoComplete: "email" })}
+          {field("password", "Password (at least 8 characters)", "password", {
+            minLength: 8, maxLength: 128, autoComplete: mode === "login" ? "current-password" : "new-password",
+          })}
+          {error && <p role="alert">{error}</p>}
+          <button className="button" disabled={busy}>{mode === "login" ? "Log in" : "Sign up"}</button>
+          <button type="button" className="link" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
+            {mode === "login" ? "New here? Create an account" : "Have an account? Log in"}
+          </button>
+        </form>
+      </div>
+      <div id="features" className="features">
+        {[[BarChart3, "Data analytics", "Track revenue, profit and orders"], [Sparkles, "AI insights", "Get answers from your figures"], [TrendingUp, "Forecasting", "Estimate the months ahead"]].map(([Icon, title, text]) => (
+          <div key={title}><span aria-hidden="true"><Icon size={24} /></span><p><strong>{title}</strong>{text}</p></div>
+        ))}
+      </div>
+      <footer>Designed and built by <strong>Aryan Iqbal</strong></footer>
     </main>
   );
 }

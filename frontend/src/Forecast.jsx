@@ -70,15 +70,19 @@ export default function Forecast() {
         line: { color, dash },
       });
       Plotly.react(element, [
-        { type: "scatter", name: "Actual", x: result.history.map((h) => h.month), y: result.history.map((h) => h.revenue), line: { color: "#0b6e69" } },
+        { type: "scatter", name: "Actual", x: result.history.map((h) => h.month), y: result.history.map((h) => h.revenue), line: { color: "#38bdf8" } },
         line("Trend forecast", "trend", "#d97706", "dash"),
         line("Simple baseline", "baseline", "#64748b", "dot"),
       ], {
         margin: { l: 60, r: 10, t: 10, b: 60 },
         legend: { orientation: "h", y: 1.2 },
-        xaxis: { type: "category", automargin: true },
-        yaxis: { tickprefix: "₹", rangemode: "tozero", automargin: true },
-      }, { responsive: true, displayModeBar: false });
+        dragmode: false,
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: { color: "#b6c8d6" },
+        xaxis: { type: "category", automargin: true, fixedrange: true },
+        yaxis: { tickprefix: "₹", rangemode: "tozero", automargin: true, fixedrange: true },
+      }, { responsive: true, displayModeBar: false, scrollZoom: false, doubleClick: false });
     });
     return () => { gone = true; library?.purge(element); };
   }, [result]);

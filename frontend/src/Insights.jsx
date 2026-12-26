@@ -93,6 +93,11 @@ export default function Insights() {
           Your question
           <textarea rows="3" maxLength="500" value={question} onChange={(e) => setQuestion(e.target.value)} />
         </label>
+        <div className="chips">
+          {["Why did revenue change in the latest month?", "Which category is most profitable?", "What are the key business insights?"].map((q) => (
+            <button key={q} disabled={busy} onClick={() => setQuestion(q)}>{q}</button>
+          ))}
+        </div>
         <p>Totals and category names are sent to Google Gemini; individual rows are not.</p>
         <button className="button" onClick={ask} disabled={busy || !map.revenue || question.trim().length < 3}>
           {busy ? "Asking Gemini…" : "Ask"}

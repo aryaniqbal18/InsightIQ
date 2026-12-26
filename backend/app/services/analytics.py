@@ -68,7 +68,13 @@ def filter_rows(rows, filters: dict[str, str], date=None, start=None, end=None) 
 
 
 def monthly(rows, date, revenue, cost=None) -> list[dict]:
-    return grouped(frame_for(rows, revenue, cost), parse_dates(rows, date).dt.strftime("%Y-%m"))
+    days = parse_dates(rows, date)
+    result = grouped(frame_for(rows, revenue, cost), days.dt.strftime("%Y-%m"))
+    # Mark a latest month that stops early, so it isn't compared with full months.
+    last = days.max()
+    if result and result[-1]["label"] == last.strftime("%Y-%m") and last.day < last.days_in_month - 3:
+        result[-1]["partial"] = True
+    return result
 
 
 def breakdown(rows, group, revenue, cost=None) -> list[dict]:

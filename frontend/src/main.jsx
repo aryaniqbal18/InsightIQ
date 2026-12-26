@@ -5,6 +5,7 @@ import Gate from "./Auth.jsx";
 import Forecast from "./Forecast.jsx";
 import Insights from "./Insights.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
+import { LayoutDashboard, Database, Sparkles, TrendingUp, Settings as Cog, PanelLeft } from "lucide-react";
 import "./styles.css";
 
 const PAGES = {
@@ -14,6 +15,17 @@ const PAGES = {
   forecasting: "Forecasting",
   settings: "Settings",
 };
+
+
+const SUBTITLES = {
+  dashboard: "Understand your business. Make smarter decisions.",
+  data: "Upload, preview and manage your business data.",
+  insights: "Ask questions and get answers backed by your figures.",
+  forecasting: "Estimate future revenue and compare methods.",
+  settings: "Check your system status.",
+};
+
+const ICONS = { dashboard: LayoutDashboard, data: Database, insights: Sparkles, forecasting: TrendingUp, settings: Cog };
 
 const MESSAGES = {
   checking: "Checking the connection…",
@@ -90,6 +102,7 @@ const VIEWS = {
 
 function App() {
   const page = usePage();
+  const [slim, setSlim] = useState(false);
   const heading = useRef(null);
   const first = useRef(page);
   // After navigating, move keyboard and screen-reader focus to the new page's title.
@@ -98,20 +111,30 @@ function App() {
     first.current = null;
   }, [page]);
   return (
-    <div className="shell">
+    <div className={slim ? "shell slim" : "shell"}>
       <button className="skip" onClick={() => heading.current.focus()}>Skip to content</button>
       <header>
-        <a className="brand" href="#dashboard">InsightIQ</a>
+        <a className="brand" href="#dashboard"><b>IQ</b> InsightIQ</a>
+        <button className="collapse" onClick={() => setSlim(!slim)} aria-pressed={slim} aria-label="Collapse sidebar">
+          <PanelLeft size={18} />
+        </button>
         <nav aria-label="Main">
-          {Object.entries(PAGES).map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
+          {Object.entries(PAGES).map(([id, label]) => {
+            const Icon = ICONS[id];
+            return (
+              <a key={id} href={`#${id}`} title={label} aria-current={page === id ? "page" : undefined}>
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </a>
+            );
+          })}
         </nav>
+        <p className="credit">Built by <strong>Aryan Iqbal</strong></p>
       </header>
       <main>
+        <p className="crumb">Workspace / {PAGES[page]}</p>
         <h1 ref={heading} tabIndex="-1">{PAGES[page]}</h1>
+        <p className="sub">{SUBTITLES[page]}</p>
         {VIEWS[page]}
       </main>
     </div>
