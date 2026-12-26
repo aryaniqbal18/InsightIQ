@@ -40,6 +40,10 @@ Uploaded rows are stored as JSON in the `datasets` table: simple, but each read 
     pip install -r backend/requirements-dev.txt
     python -m pytest backend
 
+## Accounts
+
+Passwords are hashed with Argon2; logins use a 7-day HttpOnly cookie. Downloading the sample CSV needs no account. Before going public, add login rate limiting and set `COOKIE_SECURE=true`.
+
 ## Milestones
 
 - [x] 1. Local setup, frontend–backend connection, README
@@ -50,6 +54,6 @@ Uploaded rows are stored as JSON in the `datasets` table: simple, but each read 
 - [x] 6. Filters and Plotly charts
 - [x] 7. Gemini insights
 - [x] 8. Forecasting
-- [ ] 9. Authentication
+- [x] 9. Authentication
 - [ ] 10. Error handling, accessibility, documentation, checks
 - [ ] 11. Docker and deployment

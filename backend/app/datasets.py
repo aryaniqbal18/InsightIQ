@@ -2,11 +2,12 @@ from datetime import datetime
 from pathlib import PurePath
 
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session, defer
 
+from app.auth import user_for
 from app.database import engine
 from app.models import Dataset
 from app.services.profiling import MAX_BYTES, ROLES, fits, profile, read_csv
@@ -15,8 +16,10 @@ from app.services.sample import sample_csv
 router = APIRouter(prefix="/datasets")
 
 
-def session():
+def session(request: Request):
+    """A database connection for a logged-in user. Every dataset route depends on this."""
     with Session(engine) as db:
+        db.info["user_id"] = user_for(request, db).id
         yield db
 
 
@@ -42,7 +45,7 @@ def detail(item: Dataset) -> Detail:
 
 def find(dataset_id: int, db: Session) -> Dataset:
     item = db.get(Dataset, dataset_id)
-    if not item:
+    if not item or item.user_id != db.info["user_id"]:
         raise HTTPException(404, "Dataset not found.")
     return item
 
@@ -52,7 +55,8 @@ def save(filename: str, data: bytes, db: Session) -> Detail:
         result = profile(read_csv(data))
     except ValueError as error:
         raise HTTPException(422, str(error))
-    item = Dataset(name=filename[:200], original_filename=filename[:255], status="needs_review", **result)
+    item = Dataset(name=filename[:200], original_filename=filename[:255], status="needs_review",
+                   user_id=db.info["user_id"], **result)
     db.add(item)
     db.commit()
     return detail(item)
@@ -60,7 +64,7 @@ def save(filename: str, data: bytes, db: Session) -> Detail:
 
 @router.get("", response_model=list[Summary])
 def list_datasets(db: Session = Depends(session)):
-    return db.scalars(select(Dataset).options(defer(Dataset.rows)).order_by(Dataset.id.desc())).all()
+    return db.scalars(select(Dataset).where(Dataset.user_id == db.info["user_id"]).options(defer(Dataset.rows)).order_by(Dataset.id.desc())).all()
 
 
 @router.post("", response_model=Detail, status_code=201)

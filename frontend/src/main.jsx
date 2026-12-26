@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Dashboard from "./Dashboard.jsx";
+import Gate from "./Auth.jsx";
 import Forecast from "./Forecast.jsx";
 import Insights from "./Insights.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
@@ -109,4 +110,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(<Gate><App /></Gate>);
