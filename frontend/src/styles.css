@@ -80,3 +80,5 @@ textarea { width: 100%; font: inherit; padding: 0.5rem; }
 .login label { display: grid; }
 .login input { font: inherit; padding: 0.5rem; width: 100%; }
 .link { background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 0.5rem; top: 0.5rem; z-index: 2; padding: 0.5rem 1rem; }

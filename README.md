@@ -1,59 +1,44 @@
 # InsightIQ
 
-InsightIQ is an AI-powered business intelligence and decision support platform.
+A business intelligence web app: upload sales data, explore it on a dashboard, ask questions about it and forecast revenue.
 
-## Project layout
+## Features
 
-- `backend/` — FastAPI service (Python)
-- `frontend/` — React interface (JavaScript, built with Vite)
+- CSV upload with validation, column type detection and data quality counts
+- Revenue, profit, order and average order value metrics, with date and category filters and Plotly charts
+- Gemini answers grounded in computed totals, shown beside the figures used
+- Three-month forecast, compared with a simple baseline on held-out months
+- Accounts with Argon2 password hashing and private datasets
 
-## Run locally (macOS)
+## Stack
 
-Needs Python 3.10+ and Node.js 20.19+ or 22.12+.
+React + Vite, FastAPI, PostgreSQL (SQLAlchemy, Alembic), Pandas, scikit-learn, Gemini API.
 
-### Database
+## Run on macOS
 
-Start Postgres.app (database `insightiq_dev`). Optional: `cp .env.example .env` to change the address.
+Needs Python 3.10+, Node.js 20.19+ or 22.12+, and Postgres.app running with a database named `insightiq_dev`.
 
-### Backend (Terminal 1, from the project root)
+    cp -n .env.example .env   # add GEMINI_API_KEY for AI insights
+    ./dev.sh
 
-    python3 -m venv .venv            # first time only
-    source .venv/bin/activate
-    pip install -r backend/requirements.txt
-    alembic -c backend/alembic.ini upgrade head   # create or update tables
-    uvicorn app.main:app --reload --app-dir backend
+Open http://localhost:5173. Press Control+C to stop.
 
-Health check: http://127.0.0.1:8000/health
+## Checks
 
-### Frontend (Terminal 2, from the project root)
-
-    cd frontend
-    npm install
-    npm run dev
-
-Open http://localhost:5173. Settings should say "Server and database connected".
-
-## Data storage and checks
-
-Uploaded rows are stored as JSON in the `datasets` table: simple, but each read loads the whole file, hence the 5 MB limit.
-
-    pip install -r backend/requirements-dev.txt
     python -m pytest backend
 
-## Accounts
+GitHub Actions also runs the full API flow against a temporary database, and builds the frontend.
 
-Passwords are hashed with Argon2; logins use a 7-day HttpOnly cookie. Downloading the sample CSV needs no account. Before going public, add login rate limiting and set `COOKIE_SECURE=true`.
+## Design choices and limits
+
+- Uploaded rows are stored as JSON in PostgreSQL: simple, but files are limited to 5 MB and 50,000 rows.
+- Gemini receives totals and category names, never individual rows. Its answers can still be wrong.
+- The forecast is a straight-line trend. It is an estimate, and it can lose to the baseline.
+- Login rate limiting is held in memory, and there is no password reset yet.
+- Amounts are displayed in Indian rupees.
 
 ## Milestones
 
-- [x] 1. Local setup, frontend–backend connection, README
-- [x] 2. Settings, database connection, first migration
-- [x] 3. App shell and responsive dashboard layout
-- [x] 4. CSV upload, validation, preview, profiling
-- [x] 5. Dashboard analytics endpoints
-- [x] 6. Filters and Plotly charts
-- [x] 7. Gemini insights
-- [x] 8. Forecasting
-- [x] 9. Authentication
-- [ ] 10. Error handling, accessibility, documentation, checks
+- [x] 1–9. Setup, database, layout, upload, analytics, filters and charts, AI insights, forecasting, accounts
+- [x] 10. Error handling, accessibility, documentation, checks
 - [ ] 11. Docker and deployment

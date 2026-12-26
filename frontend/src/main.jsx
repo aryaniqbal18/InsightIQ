@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Dashboard from "./Dashboard.jsx";
 import Gate from "./Auth.jsx";
@@ -90,8 +90,16 @@ const VIEWS = {
 
 function App() {
   const page = usePage();
+  const heading = useRef(null);
+  const first = useRef(page);
+  // After navigating, move keyboard and screen-reader focus to the new page's title.
+  useEffect(() => {
+    if (page !== first.current) heading.current.focus();
+    first.current = null;
+  }, [page]);
   return (
     <div className="shell">
+      <button className="skip" onClick={() => heading.current.focus()}>Skip to content</button>
       <header>
         <a className="brand" href="#dashboard">InsightIQ</a>
         <nav aria-label="Main">
@@ -103,11 +111,30 @@ function App() {
         </nav>
       </header>
       <main>
-        <h1>{PAGES[page]}</h1>
+        <h1 ref={heading} tabIndex="-1">{PAGES[page]}</h1>
         {VIEWS[page]}
       </main>
     </div>
   );
 }
 
-createRoot(document.getElementById("root")).render(<Gate><App /></Gate>);
+// Shows a message instead of a blank screen if a page crashes while drawing.
+class ErrorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main role="alert">
+        <h1>Something went wrong</h1>
+        <button className="button" onClick={() => window.location.reload()}>Reload</button>
+      </main>
+    );
+  }
+}
+
+createRoot(document.getElementById("root")).render(
+  <ErrorBoundary><Gate><App /></Gate></ErrorBoundary>
+);

@@ -1,5 +1,6 @@
 import hashlib
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
@@ -19,6 +20,7 @@ hasher = PasswordHasher()  # Argon2: slow on purpose, with a random salt per pas
 DUMMY_HASH = hasher.hash("not-a-real-password")
 COOKIE = "insightiq_session"
 LIFETIME = timedelta(days=7)
+failures: dict[str, list[float]] = {}  # in memory: resets on restart, fine for one server
 
 
 class Credentials(BaseModel):
@@ -67,6 +69,10 @@ def register(body: Credentials, response: Response):
 
 @router.post("/login")
 def login(body: Credentials, response: Response):
+    email = body.email.strip().lower()
+    recent = [at for at in failures.get(email, []) if time.monotonic() - at < 900]
+    if len(recent) >= 5:
+        raise HTTPException(429, "Too many wrong attempts. Wait 15 minutes.")
     with Session(engine) as db:
         user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
         try:
@@ -75,7 +81,9 @@ def login(body: Credentials, response: Response):
         except Argon2Error:
             user = None
         if not user:
+            failures[email] = [*recent, time.monotonic()]
             raise HTTPException(401, "Wrong email or password.")
+        failures.pop(email, None)
         return start_session(user, response, db)
 
 

@@ -1,6 +1,7 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from app.auth import router as auth_router
 from app.database import engine
@@ -15,6 +16,11 @@ app.include_router(router)
 app.include_router(insights_router)
 app.include_router(forecast_router)
 app.include_router(analytics_router)
+
+
+@app.exception_handler(OperationalError)
+def database_down(request: Request, error: OperationalError) -> JSONResponse:
+    return JSONResponse({"detail": "The database is unavailable. Open Postgres.app and try again."}, status_code=503)
 
 
 @app.get("/health")

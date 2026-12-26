@@ -29,6 +29,18 @@ export default function Gate({ children }) {
     });
   }, []);
 
+  // If the login has expired, return to the form on the next page change.
+  useEffect(() => {
+    if (!user) return;
+    const check = () => auth("me").catch((e) => {
+      if (e.status !== 401) return;
+      setMode("login");
+      setUser(null);
+    });
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, [user]);
+
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
