@@ -1,3 +1,4 @@
+import Legal from "./Legal.jsx";
 import React, { useEffect, useState } from "react";
 import { BarChart3, Sparkles, TrendingUp } from "lucide-react";
 
@@ -130,6 +131,8 @@ export default function Gate({ children }) {
           <div key={title}><span aria-hidden="true"><Icon size={24} /></span><p><strong>{title}</strong>{text}</p></div>
         ))}
       </div>
+      <p className="note">By signing up you accept the Terms and Privacy notice below. Use sample data only.</p>
+      <Legal />
       <footer>Designed and built by <strong>Aryan Iqbal</strong></footer>
     </main>
   );

@@ -130,3 +130,8 @@ nav a { display: flex; align-items: center; gap: .7rem; }
   .panel, .metrics div, .chart, .highlights > div, .features > div { box-shadow: none; transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.legal { margin-top: 1rem; }
+.landing .legal { text-align: center; }
+.landing .legal .actions { justify-content: center; }
+.landing .legal .panel { text-align: left; margin-top: 1rem; }
+button.danger { color: #fca5a5; border-color: #7f1d1d; }

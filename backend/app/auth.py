@@ -102,3 +102,21 @@ def logout(request: Request, response: Response):
         db.execute(delete(LoginSession).where(LoginSession.token_hash == digest(request.cookies.get(COOKIE, ""))))
         db.commit()
     response.delete_cookie(COOKIE)
+
+
+class Confirmation(BaseModel):
+    password: str = Field(max_length=128)
+
+
+@router.post("/delete", status_code=204)
+def delete_account(body: Confirmation, request: Request, response: Response):
+    with Session(engine) as db:
+        user = user_for(request, db)
+        try:
+            hasher.verify(user.password_hash, body.password)
+        except Argon2Error:
+            raise HTTPException(403, "Wrong password.")
+        # The database removes their sessions, datasets and usage counts with them.
+        db.execute(delete(User).where(User.id == user.id))
+        db.commit()
+    response.delete_cookie(COOKIE)

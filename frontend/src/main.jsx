@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Dashboard from "./Dashboard.jsx";
 import Gate from "./Auth.jsx";
+import Legal from "./Legal.jsx";
+import DeleteAccount from "./DeleteAccount.jsx";
 import Forecast from "./Forecast.jsx";
 import Insights from "./Insights.jsx";
 import DataWorkspace from "./DataWorkspace.jsx";
@@ -97,7 +99,13 @@ const VIEWS = {
   data: <DataWorkspace />,
   insights: <Insights />,
   forecasting: <Forecast />,
-  settings: <Settings />,
+  settings: (
+    <>
+      <Settings />
+      <DeleteAccount />
+      <Legal />
+    </>
+  ),
 };
 
 function App() {

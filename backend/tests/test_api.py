@@ -50,3 +50,12 @@ def test_ai_questions_have_a_daily_limit(monkeypatch):
     client.patch(f"{url}/columns", json={c["name"]: c["role"] for c in data["columns"]})
     body = {"question": "Why?", "revenue": "revenue"}
     assert [client.post(f"{url}/insights", json=body).status_code for _ in range(3)] == [200, 200, 429]
+
+
+def test_deleting_an_account_removes_everything():
+    client, body = account()
+    client.post("/datasets/sample")
+    assert client.post("/auth/delete", json={"password": "wrongpassword"}).status_code == 403
+    assert client.post("/auth/delete", json={"password": body["password"]}).status_code == 204
+    assert client.get("/datasets").status_code == 401
+    assert client.post("/auth/login", json=body).status_code == 401
