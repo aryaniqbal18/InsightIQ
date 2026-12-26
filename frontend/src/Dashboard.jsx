@@ -129,12 +129,17 @@ export default function Dashboard() {
             {datasets.map((d) => <option key={d.id} value={d.id}>{d.name} (#{d.id})</option>)}
           </select>
         </label>
+      </div>
+      <details className="card">
+        <summary>Column settings</summary>
+        <div className="controls">
         {select("revenue", "Revenue column", "numeric")}
         {select("cost", "Cost column", "numeric")}
         {select("order", "Order ID column")}
         {select("date", "Date column", "date")}
         {select("group", "Group by")}
-      </div>
+        </div>
+      </details>
       <fieldset className="panel controls">
         <legend>Filters</legend>
         {["start", "end"].map((key) => (
@@ -166,12 +171,17 @@ export default function Dashboard() {
             <div><dt>Orders</dt><dd className="value">{s.orders ?? "Not available"}</dd><dd>Unique order IDs with revenue</dd></div>
             <div><dt>Average order value</dt><dd className="value">{show(s.average_order_value)}</dd><dd>Revenue with an order ID, divided by orders</dd></div>
           </dl>
-          <p>Amounts are shown as rupees. Skipped: {s.rows_without_revenue} rows without revenue; {s.rows_without_profit} without cost for profit. Duplicate rows are included.</p>
+          <p className="note">Amounts are shown as rupees. Skipped: {s.rows_without_revenue} rows without revenue; {s.rows_without_profit} without cost for profit. Duplicate rows are included.</p>
           {result.trend.length === 0 && result.groups.length === 0 && s.revenue === null && <p role="status">No rows match these filters.</p>}
+<div className="charts">
           {result.trend.length > 0 && <Chart title="Monthly revenue and profit" data={result.trend} type="scatter" />}
           {result.groups.length > 0 && <Chart title={`Top ${map.group} by revenue and profit`} data={result.groups} type="bar" />}
+          </div>
+          <details className="card">
+          <summary>View data tables</summary>
           <Table title="Monthly trend" heading="Month" rows={result.trend} />
           <Table title={`Top 10 by ${map.group || "group"}`} heading={map.group || "Group"} rows={result.groups} />
+          </details>
         </>
       )}
     </>

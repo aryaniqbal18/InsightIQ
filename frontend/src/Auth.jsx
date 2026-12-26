@@ -82,7 +82,16 @@ export default function Gate({ children }) {
 
   return (
     <main className="login">
-      <h1>InsightIQ</h1>
+      <section className="hero">
+        <h1 className="login-brand">InsightIQ</h1>
+        <h2>Turn sales data into decisions.</h2>
+        <ul>
+          <li>Upload a CSV and check its quality</li>
+          <li>Track revenue, profit and orders</li>
+          <li>Ask questions grounded in your figures</li>
+          <li>Forecast the months ahead</li>
+        </ul>
+      </section>
       <form className="panel" onSubmit={submit}>
         <h2>{mode === "login" ? "Log in" : "Create your account"}</h2>
         {field("email", "Email", "email", { autoComplete: "email" })}
