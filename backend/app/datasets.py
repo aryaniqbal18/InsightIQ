@@ -4,10 +4,11 @@ from pathlib import PurePath
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, defer
 
 from app.auth import user_for
+from app.config import settings
 from app.database import engine
 from app.models import Dataset
 from app.services.profiling import MAX_BYTES, ROLES, fits, profile, read_csv
@@ -51,6 +52,9 @@ def find(dataset_id: int, db: Session) -> Dataset:
 
 
 def save(filename: str, data: bytes, db: Session) -> Detail:
+    owned = db.scalar(select(func.count(Dataset.id)).where(Dataset.user_id == db.info["user_id"]))
+    if owned >= settings.max_datasets:
+        raise HTTPException(409, f"You can keep {settings.max_datasets} datasets. Delete one first.")
     try:
         result = profile(read_csv(data))
     except ValueError as error:

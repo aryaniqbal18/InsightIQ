@@ -25,6 +25,11 @@ jobs:
       - run: alembic -c backend/alembic.ini upgrade head
       - run: alembic -c backend/alembic.ini check
       - run: python -m pytest backend
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build .
   frontend:
     runs-on: ubuntu-latest
     steps:

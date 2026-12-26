@@ -6,6 +6,7 @@ from app.analytics_api import chosen, rows_for
 from app.config import settings
 from app.datasets import find, session
 from app.services import analytics, gemini
+from app.services.limits import use_ai_question
 
 router = APIRouter(prefix="/datasets/{dataset_id}")
 
@@ -47,6 +48,7 @@ def insights(dataset_id: int, ask: Question, db: Session = Depends(session)):
     needed = {"revenue": ask.revenue, "cost": ask.cost, "order": ask.order, "date": ask.date}
     rows = rows_for(dataset_id, db, needed, chosen())
     figures = build_figures(rows, find(dataset_id, db).columns, ask)
+    use_ai_question(db)
     try:
         answer = gemini.ask(ask.question, figures, key, settings.gemini_model)
     except gemini.AIError as error:

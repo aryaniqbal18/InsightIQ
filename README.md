@@ -29,6 +29,10 @@ Open http://localhost:5173. Press Control+C to stop.
 
 GitHub Actions also runs the full API flow against a temporary database, and builds the frontend.
 
+## Deployment
+
+`Dockerfile` builds one container serving the website and API; `render.yaml` describes the Render service, with PostgreSQL on Neon. Set `DATABASE_URL` and `GEMINI_API_KEY` in Render, never in Git. The public app limits AI questions, accounts and datasets. Use sample data only.
+
 ## Design choices and limits
 
 - Uploaded rows are stored as JSON in PostgreSQL: simple, but files are limited to 5 MB and 50,000 rows.
@@ -41,4 +45,4 @@ GitHub Actions also runs the full API flow against a temporary database, and bui
 
 - [x] 1–9. Setup, database, layout, upload, analytics, filters and charts, AI insights, forecasting, accounts
 - [x] 10. Error handling, accessibility, documentation, checks
-- [ ] 11. Docker and deployment
+- [x] 11. Docker and deployment

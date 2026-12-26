@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: insightiq
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health/db
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false # you type this into Render; it is never stored in Git
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"

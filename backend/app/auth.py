@@ -55,7 +55,10 @@ def start_session(user: User, response: Response, db: Session) -> dict:
 @router.post("/register", status_code=201)
 def register(body: Credentials, response: Response):
     with Session(engine) as db:
-        first = db.scalar(select(func.count(User.id))) == 0
+        count = db.scalar(select(func.count(User.id)))
+        if count >= settings.max_users:
+            raise HTTPException(403, "Sign-ups are closed for now.")
+        first = count == 0
         user = User(email=body.email.strip().lower(), password_hash=hasher.hash(body.password))
         db.add(user)
         try:

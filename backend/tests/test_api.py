@@ -4,8 +4,11 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
+from app.config import settings
 from app.main import app
+from app.services import gemini
 
 pytestmark = pytest.mark.skipif(not os.getenv("RUN_API_TESTS"), reason="needs a throwaway database")
 
@@ -35,3 +38,15 @@ def test_repeated_wrong_passwords_are_blocked():
     wrong = {**body, "password": "wrongpassword"}
     codes = [client.post("/auth/login", json=wrong).status_code for _ in range(6)]
     assert codes == [401] * 5 + [429]
+
+
+def test_ai_questions_have_a_daily_limit(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("fake"))
+    monkeypatch.setattr(settings, "ai_user_limit", 2)
+    monkeypatch.setattr(gemini, "ask", lambda *args: "ok")
+    client, _ = account()
+    data = client.post("/datasets/sample").json()
+    url = f"/datasets/{data['id']}"
+    client.patch(f"{url}/columns", json={c["name"]: c["role"] for c in data["columns"]})
+    body = {"question": "Why?", "revenue": "revenue"}
+    assert [client.post(f"{url}/insights", json=body).status_code for _ in range(3)] == [200, 200, 429]
